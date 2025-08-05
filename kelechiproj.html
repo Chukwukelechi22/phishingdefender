@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <nav>
+    <a href="#results">Results</a>
+	<a href="testing.html">Go to Results</a>
+  </nav>
+
+	<title>PhishGuard - Phishing Detection Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .nav-tab {
+            background: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .nav-tab:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .nav-tab.active {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .tab-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: #3730a3;
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .risk-safe {
+            background: #dcfce7;
+            border-color: #16a34a;
+            color: #15803d;
+        }
+
+        .risk-suspicious {
+            background: #fef3c7;
+            border-color: #d97706;
+            color: #92400e;
+        }
+
+        .risk-dangerous {
+            background: #fecaca;
+            border-color: #dc2626;
+            color: #991b1b;
+        }
+
+        .risk-header {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .indicators {
+            margin-top: 15px;
+        }
+
+        .indicator {
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .indicator-warning {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .indicator-danger {
+            background: #fecaca;
+            border-left: 4px solid #ef4444;
+        }
+
+        .quiz-container {
+            text-align: center;
+        }
+
+        .quiz-question {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #374151;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .quiz-option {
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .quiz-option:hover {
+            border-color: #4f46e5;
+            background: #f8fafc;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .tip-section {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #4f46e5;
+        }
+
+        .tip-section h3 {
+            color: #374151;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .tip-section ul {
+            list-style: none;
+            color: #6b7280;
+        }
+
+        .tip-section li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .tip-section li:before {
+            content: '•';
+            color: #4f46e5;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .quiz-progress {
+            margin-bottom: 20px;
+            color: #6b7280;
+        }
+
+        .quiz-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #4f46e5;
+            margin-bottom: 15px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #374151;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-tabs {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .nav-tab {
+                width: 200px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .tips-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🛡️ Phishing detection and awareness tools</h1>
+            <p>Advanced Phishing Detection & Awareness Tool</p>
+		<p> designed by chukwu kelechi</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showTab('url-scanner')">🔗 URL Scanner</button>
+            <button class="nav-tab" onclick="showTab('email-analyzer')">📧 Email Analyzer</button>
+            <button class="nav-tab" onclick="showTab('quiz')">👁️ Awareness Quiz</button>
+            <button class="nav-tab" onclick="showTab('tips')">🛡️ Protection Tips</button>
+        </div>
+
+        <!-- URL Scanner Tab -->
+        <div id="url-scanner" class="tab-content active">
+            <div class="section-title">
+                🌐 URL Security Scanner
+            </div>
+            
+            <div class="form-group">
+                <label for="url-input">Enter URL to analyze:</label>
+                <input type="text" id="url-input" class="form-input" placeholder="https://example.com">
+            </div>
+            
+            <button class="btn-primary" onclick="analyzeUrl()">Analyze URL</button>
+            
+            <div id="url-results"></div>
+        </div>
+
+        <!-- Email Analyzer Tab -->
+        <div id="email-analyzer" class="tab-content">
+            <div class="section-title">
+                📧 Email Content Analyzer
+            </div>
+            
+            <div class="form-group">
+                <label for="email-input">Paste email content to analyze:</label>
+                <textarea id="email-input" class="form-textarea" placeholder="Paste the suspicious email content here..."></textarea>
+            </div>
+            
+            <button class="btn-primary" onclick="analyzeEmail()">Analyze Email</button>
+            
+            <div id="email-results"></div>
+        </div>
+
+        <!-- Quiz Tab -->
+        <div id="quiz" class="tab-content">
+            <div class="section-title">
+                👁️ Phishing Awareness Quiz
+            </div>
+            
+            <div id="quiz-container" class="quiz-container">
+                <div id="quiz-progress" class="quiz-progress"></div>
+                <div id="quiz-question" class="quiz-question"></div>
+                <div id="quiz-options" class="quiz-options"></div>
+                <div id="quiz-result" style="display: none;">
+                    <div id="quiz-score" class="quiz-score"></div>
+                    <p id="quiz-feedback"></p>
+                    <button class="btn-primary" onclick="resetQuiz()" style="width: auto; padding: 10px 30px; margin-top: 20px;">Take Quiz Again</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tips Tab -->
+        <div id="tips" class="tab-content">
+            <div class="section-title">
+                🛡️ Phishing Protection Tips
+            </div>
+            
+            <div class="tips-grid">
+                <div class="tip-section">
+                    <h3>🔒 Email Safety</h3>
+                    <ul>
+                        <li>Verify sender's email address carefully</li>
+                        <li>Be suspicious of urgent requests</li>
+                        <li>Never click suspicious links or attachments</li>
+                        <li>Check for spelling and grammar errors</li>
+                        <li>Verify requests through official channels</li>
+                    </ul>
+                </div>
+                
+                <div class="tip-section">
+                    <h3>🌐 Web Safety</h3>
+                    <ul>
+                        <li>Always check for HTTPS encryption</li>
+                        <li>Verify website URLs carefully</li>
+                        <li>Be cautious with shortened URLs</li>
+                        <li>Use official websites for login</li>
+                        <li>Keep browsers and security software updated</li>
+                    </ul>
+                </div>
+                
+                <div class="tip-section">
+                    <h3>⚠️ Red Flags</h3>
+                    <ul>
+                        <li>Generic greetings ("Dear Customer")</li>
+                        <li>Requests for sensitive information</li>
+                        <li>Threats of account suspension</li>
+                        <li>Too-good-to-be-true offers</li>
+                        <li>Pressure to act immediately</li>
+                    </ul>
+                </div>
+                
+                <div class="tip-section">
+                    <h3>✅ Best Practices</h3>
+                    <ul>
+                        <li>Use two-factor authentication</li>
+                        <li>Regularly update passwords</li>
+                        <li>Enable email filtering</li>
+                        <li>Report suspicious emails</li>
+                        <li>Stay informed about new threats</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentQuiz = 0;
+        let quizScore = 0;
+        let showingQuizResult = false;
+
+        // Quiz questions data
+        const quizQuestions = [
+            {
+                question: "Which of these is a red flag in an email?",
+                options: [
+                    "Personalized greeting with your name",
+                    "Generic greeting like 'Dear Customer'",
+                    "Professional email signature", 
+                    "Clear contact information"
+                ],
+                correct: 1,
+                explanation: "Legitimate companies usually address you by name, not with generic greetings."
+            },
+            {
+                question: "What should you check first when examining a suspicious URL?",
+                options: [
+                    "The color of the website",
+                    "The HTTPS protocol and domain spelling",
+                    "The website's loading speed",
+                    "The number of images on the page"
+                ],
+                correct: 1,
+                explanation: "Always verify the URL uses HTTPS and check for misspelled domain names."
+            },
+            {
+                question: "Which email request is most likely to be phishing?",
+                options: [
+                    "Newsletter subscription confirmation",
+                    "Receipt for a purchase you made",
+                    "Urgent request to verify your password",
+                    "Meeting invitation from a colleague"
+                ],
+                correct: 2,
+                explanation: "Legitimate services never ask you to verify passwords via email."
+            }
+        ];
+
+        // Tab switching functionality
+        function showTab(tabId) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(tab => tab.classList.remove('active'));
+            
+            // Remove active class from all nav tabs
+            const navTabs = document.querySelectorAll('.nav-tab');
+            navTabs.forEach(tab => tab.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabId).classList.add('active');
+            
+            // Add active class to clicked nav tab
+            event.target.classList.add('active');
+            
+            // Initialize quiz if quiz tab is selected
+            if (tabId === 'quiz') {
+                initializeQuiz();
+            }
+        }
+
+        // URL Analysis Function
+        function analyzeUrl() {
+            const url = document.getElementById('url-input').value.trim();
+            const resultsDiv = document.getElementById('url-results');
+            
+            if (!url) {
+                resultsDiv.innerHTML = '<div class="results risk-suspicious"><div class="risk-header">⚠️ Please enter a URL to analyze</div></div>';
+                return;
+            }
+
+            const analysis = performUrlAnalysis(url);
+            displayResults('url-results', analysis);
+        }
+
+        function performUrlAnalysis(url) {
+            const indicators = [];
+            let riskScore = 0;
+
+            // URL structure analysis
+            if (url.includes('bit.ly') || url.includes('tinyurl') || url.includes('t.co')) {
+                indicators.push({ type: 'warning', text: 'Shortened URL - Cannot verify destination' });
+                riskScore += 30;
+            }
+
+            if (!url.startsWith('https://')) {
+                indicators.push({ type: 'danger', text: 'Not using secure HTTPS protocol' });
+                riskScore += 40;
+            }
+
+            // Suspicious domain patterns
+            const suspiciousPatterns = ['paypal-secure', 'amazon-update', 'bank-verification', 'account-suspended'];
+            if (suspiciousPatterns.some(pattern => url.toLowerCase().includes(pattern))) {
+                indicators.push({ type: 'danger', text: 'Contains suspicious keywords in domain' });
+                riskScore += 50;
+            }
+
+            // Character substitution
+            if (url.includes('arnazon') || url.includes('paypaI') || url.includes('goog1e')) {
+                indicators.push({ type: 'danger', text: 'Possible character substitution in domain' });
+                riskScore += 60;
+            }
+
+            // IP address instead of domain
+            const ipPattern = /\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/;
+            if (ipPattern.test(url)) {
+                indicators.push({ type: 'danger', text: 'Uses IP address instead of domain name' });
+                riskScore += 50;
+            }
+
+            // Subdomain analysis
+            const domainParts = url.replace('https://', '').replace('http://', '').split('/')[0].split('.');
+            if (domainParts.length > 3) {
+                indicators.push({ type: 'warning', text: 'Multiple subdomains detected' });
+                riskScore += 20;
+            }
+
+            let verdict = 'safe';
+            if (riskScore >= 70) verdict = 'dangerous';
+            else if (riskScore >= 40) verdict = 'suspicious';
+
+            return { indicators, riskScore, verdict };
+        }
+
+        // Email Analysis Function
+        function analyzeEmail() {
+            const content = document.getElementById('email-input').value.trim();
+            const resultsDiv = document.getElementById('email-results');
+            
+            if (!content) {
+                resultsDiv.innerHTML = '<div class="results risk-suspicious"><div class="risk-header">⚠️ Please enter email content to analyze</div></div>';
+                return;
+            }
+
+            const analysis = performEmailAnalysis(content);
+            displayResults('email-results', analysis);
+        }
+
+        function performEmailAnalysis(content) {
+            const indicators = [];
+            let riskScore = 0;
+
+            // Urgency indicators
+            const urgencyWords = ['urgent', 'immediate', 'expires today', 'act now', 'limited time'];
+            if (urgencyWords.some(word => content.toLowerCase().includes(word))) {
+                indicators.push({ type: 'warning', text: 'Contains urgency language' });
+                riskScore += 30;
+            }
+
+            // Threat indicators
+            const threatWords = ['suspended', 'terminated', 'legal action', 'verify account'];
+            if (threatWords.some(word => content.toLowerCase().includes(word))) {
+                indicators.push({ type: 'danger', text: 'Contains threatening language' });
+                riskScore += 40;
+            }
+
+            // Generic greetings
+            if (content.toLowerCase().includes('dear customer') || content.toLowerCase().includes('dear user')) {
+                indicators.push({ type: 'warning', text: 'Uses generic greeting instead of your name' });
+                riskScore += 25;
+            }
+
+            // Spelling and grammar
+            const commonMisspellings = ['recieve', 'occured', 'seperate', 'definately'];
+            if (commonMisspellings.some(word => content.toLowerCase().includes(word))) {
+                indicators.push({ type: 'warning', text: 'Contains spelling errors' });
+                riskScore += 20;
+            }
+
+            // Request for sensitive info
+            const sensitiveRequests = ['password', 'social security', 'credit card', 'pin number'];
+            if (sensitiveRequests.some(word => content.toLowerCase().includes(word))) {
+                indicators.push({ type: 'danger', text: 'Requests sensitive information' });
+                riskScore += 50;
+            }
+
+            let verdict = 'safe';
+            if (riskScore >= 70) verdict = 'dangerous';
+            else if (riskScore >= 40) verdict = 'suspicious';
+
+            return { indicators, riskScore, verdict };
+        }
+
+        // Display results function
+        function displayResults(containerId, analysis) {
+            const container = document.getElementById(containerId);
+            const { indicators, riskScore, verdict } = analysis;
+            
+            let riskClass = 'risk-safe';
+            let riskIcon = '✅';
+            let riskText = 'SAFE';
+            
+            if (verdict === 'dangerous') {
+                riskClass = 'risk-dangerous';
+                riskIcon = '❌';
+                riskText = 'DANGEROUS';
+            } else if (verdict === 'suspicious') {
+                riskClass = 'risk-suspicious';
+                riskIcon = '⚠️';
+                riskText = 'SUSPICIOUS';
+            }
+
+            let html = `
+                <div class="results ${riskClass}">
+                    <div class="risk-header">
+                        ${riskIcon} Risk Level: ${riskText} (${riskScore}/100)
+                    </div>
+            `;
+
+            if (indicators.length > 0) {
+                html += '<div class="indicators"><h4 style="margin-bottom: 10px; font-weight: 600;">Security Indicators:</h4>';
+                indicators.forEach(indicator => {
+                    const indicatorClass = indicator.type === 'danger' ? 'indicator-danger' : 'indicator-warning';
+                    const indicatorIcon = indicator.type === 'danger' ? '🚨' : '⚠️';
+                    html += `<div class="indicator ${indicatorClass}">${indicatorIcon} ${indicator.text}</div>`;
+                });
+                html += '</div>';
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // Quiz Functions
+        function initializeQuiz() {
+            if (!showingQuizResult) {
+                displayQuizQuestion();
+            }
+        }
+
+        function displayQuizQuestion() {
+            const question = quizQuestions[currentQuiz];
+            document.getElementById('quiz-progress').textContent = `Question ${currentQuiz + 1} of ${quizQuestions.length}`;
+            document.getElementById('quiz-question').textContent = question.question;
+            
+            const optionsHtml = question.options.map((option, index) => 
+                `<div class="quiz-option" onclick="handleQuizAnswer(${index})">${option}</div>`
+            ).join('');
+            
+            document.getElementById('quiz-options').innerHTML = optionsHtml;
+        }
+
+        function handleQuizAnswer(selectedOption) {
+            const isCorrect = selectedOption === quizQuestions[currentQuiz].correct;
+            if (isCorrect) quizScore++;
+            
+            if (currentQuiz < quizQuestions.length - 1) {
+                currentQuiz++;
+                displayQuizQuestion();
+            } else {
+                showQuizResults();
+            }
+        }
+
+        function showQuizResults() {
+            showingQuizResult = true;
+            const percentage = Math.round((quizScore / quizQuestions.length) * 100);
+            
+            document.getElementById('quiz-progress').style.display = 'none';
+            document.getElementById('quiz-question').style.display = 'none';
+            document.getElementById('quiz-options').style.display = 'none';
+            
+            document.getElementById('quiz-score').textContent = `${quizScore}/${quizQuestions.length}`;
+            
+            let feedback = '';
+            if (quizScore === quizQuestions.length) {
+                feedback = "Excellent! You have strong phishing awareness.";
+            } else if (quizScore >= quizQuestions.length * 0.7) {
+                feedback = "Good job! Keep learning about phishing threats.";
+            } else {
+                feedback = "Consider reviewing phishing protection tips to improve your awareness.";
+            }
+            
+            document.getElementById('quiz-feedback').textContent = `You scored ${percentage}%. ${feedback}`;
+            document.getElementById('quiz-result').style.display = 'block';
+        }
+
+        function resetQuiz() {
+            currentQuiz = 0;
+            quizScore = 0;
+            showingQuizResult = false;
+            
+            document.getElementById('quiz-progress').style.display = 'block';
+            document.getElementById('quiz-question').style.display = 'block';
+            document.getElementById('quiz-options').style.display = 'grid';
+            document.getElementById('quiz-result').style.display = 'none';
+            
+            displayQuizQuestion();
+        }
+
+        // Initialize the quiz when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeQuiz();
+        });
+    </script>
+</body>
+</html>
